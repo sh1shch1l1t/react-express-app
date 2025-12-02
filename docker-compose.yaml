@@ -1,0 +1,20 @@
+version: '3.9'
+
+services:
+  backend: 
+    build:
+      context: ./server
+      dockerfile: Dockerfile.back
+    ports: 
+      - "3001:3001"
+    restart: unless-stopped  
+  frontend:
+    build: 
+      context: .
+      dockerfile: Dockerfile.front
+    container_name: frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend 
+    restart: unless-stopped

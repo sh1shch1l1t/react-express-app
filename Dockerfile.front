@@ -1,0 +1,22 @@
+#it's dockerfile for front 
+
+FROM node:16-alpine AS build
+WORKDIR /client
+COPY package.json yarn.lock ./
+RUN yarn install 
+COPY src ./src
+COPY public ./public
+RUN yarn build
+
+#veriables to avoid localhost in production that i had changed in package json
+#it also used by fronend to know how to connect to api 
+
+ARG REACT_APP_API_URL
+ENV REACT_APP_API_URL=$REACT_APP_API_URL
+RUN yarn build
+
+#Stage building runtime
+FROM nginx:alpine
+COPY --from=build /client/build /usr/share/nginx/html
+EXPOSE 80 
+CMD ["nginx", "-g", "daemon off;"]
